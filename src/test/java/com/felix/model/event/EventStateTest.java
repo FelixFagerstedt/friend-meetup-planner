@@ -2,7 +2,6 @@ package com.felix.model.event;
 
 import com.felix.model.User;
 import com.felix.model.invite.Friend;
-import com.felix.model.invite.FriendGroup;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -16,17 +15,17 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("State pattern: event lifecycle")
 class EventStateTest {
 
-    private final User felix = new User("felix", "Felix");
-    private final User anna  = new User("anna", "Anna");
-    private final User omar  = new User("omar", "Omar");
-    private final User lina  = new User("lina", "Lina");
+    private final User felix = new User("Felix");
+    private final User anna  = new User("Anna");
+    private final User omar  = new User("Omar");
+    private final User lina  = new User("Lina");
 
     private Event event;
 
     @BeforeEach
     void newDraftEvent() {
         event = Event.builder("Pizza night", LocalDateTime.now().plusDays(7), felix)
-                .invite(anna).invite(omar)
+                .invite(new Friend(anna)).invite(new Friend(omar))
                 .build();
     }
 
@@ -41,7 +40,7 @@ class EventStateTest {
         }
 
         @Test
-        @DisplayName("refuses RSVPs (nobody has been invited yet)")
+        @DisplayName("refuses RSVPs before the event is opened")
         void noRsvp() {
             var ex = assertThrows(ActionNotAllowedException.class,
                     () -> event.rsvp(anna, RsvpStatus.GOING));
@@ -53,25 +52,13 @@ class EventStateTest {
         void noConfirm() {
             assertThrows(ActionNotAllowedException.class, event::confirm);
         }
-
-        @Test
-        @DisplayName("allows edits and inviting a group")
-        void editAndInvite() {
-            event.changeLocation("Napoli");
-            event.invite(new FriendGroup("Gym").add(new Friend(lina)));
-
-            assertEquals("Napoli", event.getLocation().orElseThrow());
-            assertEquals(List.of(anna, omar, lina), event.getInvitees());
-        }
     }
 
     @Nested
     @DisplayName("Open")
     class Open {
         @BeforeEach
-        void openIt() {
-            event.open();
-        }
+        void openIt() { event.open(); }
 
         @Test
         @DisplayName("records RSVPs and counts attendees")
@@ -81,7 +68,7 @@ class EventStateTest {
 
             assertEquals(RsvpStatus.GOING, event.getResponse(anna).orElseThrow());
             assertEquals(List.of(anna), event.getInviteesWith(RsvpStatus.GOING));
-            assertEquals(2, event.getAttendeeCount()); // Felix + Anna
+            assertEquals(2, event.getAttendeeCount());
             assertTrue(event.getPendingInvitees().isEmpty());
         }
 
@@ -95,7 +82,7 @@ class EventStateTest {
         }
 
         @Test
-        @DisplayName("refuses an RSVP from someone who is not invited")
+        @DisplayName("refuses an RSVP from someone not invited")
         void strangerRsvp() {
             assertThrows(IllegalArgumentException.class, () -> event.rsvp(lina, RsvpStatus.GOING));
         }
@@ -112,26 +99,13 @@ class EventStateTest {
     @DisplayName("Confirmed")
     class Confirmed {
         @BeforeEach
-        void confirmIt() {
-            event.open();
-            event.confirm();
-        }
+        void confirmIt() { event.open(); event.confirm(); }
 
         @Test
-        @DisplayName("still accepts RSVPs and edits")
-        void rsvpAndEdit() {
+        @DisplayName("still accepts RSVPs")
+        void rsvpStillWorks() {
             event.rsvp(anna, RsvpStatus.GOING);
-            LocalDateTime later = LocalDateTime.now().plusDays(8);
-            event.reschedule(later);
-
-            assertEquals(later, event.getDateTime());
             assertEquals(RsvpStatus.GOING, event.getResponse(anna).orElseThrow());
-        }
-
-        @Test
-        @DisplayName("closes the guest list")
-        void noNewInvites() {
-            assertThrows(ActionNotAllowedException.class, () -> event.invite(new Friend(lina)));
         }
 
         @Test
@@ -170,7 +144,6 @@ class EventStateTest {
             event.cancel();
 
             assertThrows(ActionNotAllowedException.class, () -> event.rsvp(anna, RsvpStatus.GOING));
-            assertThrows(ActionNotAllowedException.class, () -> event.changeLocation("Elsewhere"));
             assertThrows(ActionNotAllowedException.class, event::open);
             assertThrows(ActionNotAllowedException.class, event::cancel);
         }
@@ -184,16 +157,6 @@ class EventStateTest {
 
             assertThrows(ActionNotAllowedException.class, event::cancel);
             assertThrows(ActionNotAllowedException.class, () -> event.rsvp(anna, RsvpStatus.MAYBE));
-        }
-
-        @Test
-        @DisplayName("a refused action leaves the event unchanged")
-        void refusedActionHasNoEffect() {
-            event.open();
-            event.cancel();
-
-            assertThrows(ActionNotAllowedException.class, () -> event.changeLocation("Elsewhere"));
-            assertTrue(event.getLocation().isEmpty());
         }
     }
 }

@@ -21,8 +21,6 @@ import java.util.Set;
  *     - Lina
  * </pre>
  *
- * <p>{@link #getMembers()} walks the whole tree recursively, so inviting
- * "Uni friends" invites Anna, Omar and Lina.</p>
  */
 public final class FriendGroup implements Invitee {
 
@@ -59,12 +57,12 @@ public final class FriendGroup implements Invitee {
         children.remove(child);
     }
 
-    /** The direct children of this group (friends and subgroups), read-only. */
+
     public List<Invitee> getChildren() {
         return Collections.unmodifiableList(children);
     }
 
-    /** True if {@code invitee} is anywhere in this group's tree. */
+    /** Check to see if invitee is inside group */
     public boolean contains(Invitee invitee) {
         for (Invitee child : children) {
             if (child.equals(invitee)
@@ -94,17 +92,4 @@ public final class FriendGroup implements Invitee {
         return Collections.unmodifiableSet(members);
     }
 
-    @Override
-    public String describe(String indent) {
-        StringBuilder sb = new StringBuilder(indent).append(name);
-        for (Invitee child : children) {
-            sb.append('\n').append(child.describe(indent + "  "));
-        }
-        return sb.toString();
-    }
-
-    @Override
-    public String toString() {
-        return name;
-    }
 }

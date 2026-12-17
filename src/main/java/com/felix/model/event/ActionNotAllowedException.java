@@ -15,12 +15,12 @@ public class ActionNotAllowedException extends IllegalStateException {
         this.stateName = stateName;
     }
 
-    /** What was attempted, e.g. "RSVP". */
+     
     public String getAction() {
         return action;
     }
 
-    /** The state the event was in, e.g. "Cancelled". */
+   
     public String getStateName() {
         return stateName;
     }

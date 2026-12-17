@@ -23,7 +23,7 @@ import java.util.Set;
  */
 public interface Invitee {
 
-    /** The name shown in the UI, e.g. "Anna" or "Uni friends". */
+    /** The name of this invitee, either a friend's name or a group's name. */
     String getName();
 
     /**
@@ -33,11 +33,4 @@ public interface Invitee {
      */
     Set<User> getMembers();
 
-    /**
-     * Returns this invitee as an indented tree, one line per friend or group.
-     * Used by the demo and, later, the UI.
-     *
-     * @param indent the text put before this line (grows by two spaces per level)
-     */
-    String describe(String indent);
 }

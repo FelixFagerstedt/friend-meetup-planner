@@ -17,7 +17,7 @@ public class InvalidEventException extends RuntimeException {
         this.problems = List.copyOf(problems);
     }
 
-    /** The individual validation problems, e.g. "the date must be in the future". */
+     
     public List<String> getProblems() {
         return problems;
     }

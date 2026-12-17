@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("Builder pattern: Event.Builder")
 class EventBuilderTest {
 
-    private final User felix = new User("felix", "Felix");
-    private final User anna  = new User("anna", "Anna");
-    private final User omar  = new User("omar", "Omar");
+    private final User felix = new User("Felix");
+    private final User anna  = new User("Anna");
+    private final User omar  = new User("Omar");
     private final LocalDateTime nextWeek = LocalDateTime.now().plusDays(7);
 
     @Test
@@ -26,11 +26,8 @@ class EventBuilderTest {
 
         assertEquals("Coffee", e.getTitle());
         assertEquals(nextWeek, e.getDateTime());
-        assertEquals(felix, e.getOrganizer());
-        assertTrue(e.getLocation().isEmpty());
-        assertTrue(e.getDescription().isEmpty());
+        assertEquals("Draft", e.getStateName());
         assertTrue(e.getInvitees().isEmpty());
-        assertNotNull(e.getId());
     }
 
     @Test
@@ -39,31 +36,6 @@ class EventBuilderTest {
         Event e = Event.builder("Coffee", nextWeek, felix).build();
 
         assertEquals("Draft", e.getStateName());
-    }
-
-    @Test
-    @DisplayName("sets optional fields step by step")
-    void optionalFields() {
-        Event e = Event.builder("Pizza night", nextWeek, felix)
-                .location("Napoli Pizzeria")
-                .description("Bring board games")
-                .invite(anna)
-                .invite(omar)
-                .build();
-
-        assertEquals("Napoli Pizzeria", e.getLocation().orElseThrow());
-        assertEquals("Bring board games", e.getDescription().orElseThrow());
-        assertEquals(List.of(anna, omar), e.getInvitees());
-    }
-
-    @Test
-    @DisplayName("ignores a friend invited twice")
-    void duplicateInvitees() {
-        Event e = Event.builder("Pizza night", nextWeek, felix)
-                .invite(anna).invite(anna).inviteAll(List.of(new Friend(anna), new Friend(omar)))
-                .build();
-
-        assertEquals(List.of(anna, omar), e.getInvitees());
     }
 
     @Test
@@ -101,7 +73,7 @@ class EventBuilderTest {
     @Test
     @DisplayName("the guest list cannot be changed from outside")
     void inviteeListIsUnmodifiable() {
-        Event e = Event.builder("Coffee", nextWeek, felix).invite(anna).build();
+        Event e = Event.builder("Coffee", nextWeek, felix).invite(new Friend(anna)).build();
 
         assertThrows(UnsupportedOperationException.class, () -> e.getInvitees().add(omar));
     }

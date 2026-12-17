@@ -20,33 +20,27 @@ import java.time.format.DateTimeFormatter;
 public class MainView {
 
     // ── people & groups ───────────────────────────────────────────────────────
-    private static final User FELIX = new User("felix", "Felix");
-    private static final User ANNA  = new User("anna",  "Anna");
-    private static final User OMAR  = new User("omar",  "Omar");
-    private static final User LINA  = new User("lina",  "Lina");
-    private static final User SARA  = new User("sara",  "Sara");
-    private static final FriendGroup BOARD_GAMES = new FriendGroup("Board game club")
-            .add(new Friend(OMAR)).add(new Friend(LINA));
-    private static final FriendGroup UNI_FRIENDS = new FriendGroup("Uni friends")
-            .add(new Friend(ANNA)).add(BOARD_GAMES);
+    private static final User FELIX = new User("Felix");
+    private static final User ANNA  = new User("Anna");
+    private static final User OMAR  = new User("Omar");
+    private static final User SARA  = new User("Sara");
+    private static final FriendGroup BOARD_GAMES =
+            new FriendGroup("Board game club").add(new Friend(OMAR)).add(new Friend(SARA));
 
     // ── form controls ─────────────────────────────────────────────────────────
-    private final TextField  titleField    = new TextField();
-    private final DatePicker datePicker    = new DatePicker(LocalDate.now().plusDays(7));
-    private final TextField  timeField     = new TextField("19:00");
-    private final TextField  locationField = new TextField();
-    private final CheckBox   annaBox       = new CheckBox("Anna");
-    private final CheckBox   omarBox       = new CheckBox("Omar");
-    private final CheckBox   linaBox       = new CheckBox("Lina");
-    private final CheckBox   saraBox       = new CheckBox("Sara");
-    private final CheckBox   boardGamesBox = new CheckBox("Board game club  (Omar, Lina)");
-    private final CheckBox   uniFriendsBox = new CheckBox("Uni friends  (Anna, Omar, Lina)");
-    private final Label      errorLabel    = new Label();
+    private final TextField  titleField  = new TextField();
+    private final DatePicker datePicker  = new DatePicker(LocalDate.now().plusDays(7));
+    private final TextField  timeField   = new TextField("19:00");
+    private final CheckBox   annaBox     = new CheckBox("Anna");
+    private final CheckBox   omarBox     = new CheckBox("Omar");
+    private final CheckBox   saraBox     = new CheckBox("Sara");
+    private final CheckBox   groupBox    = new CheckBox("Board game club  (Omar, Sara)");
+    private final Label      errorLabel  = new Label();
 
     // ── dashboard widgets ─────────────────────────────────────────────────────
     private final Label  dashTitle     = new Label();
     private final Label  stateBadge    = new Label();
-    private final Label  infoLabel     = new Label();
+    private final Label  dateLabel     = new Label();
     private final Button openBtn       = new Button("Open");
     private final Button confirmBtn    = new Button("Confirm");
     private final Button completeBtn   = new Button("Complete");
@@ -54,7 +48,7 @@ public class MainView {
     private final VBox   rsvpBox       = new VBox(8);
     private final Label  summaryLabel  = new Label();
     private final Label  placeholder   = new Label("Create an event to get started.");
-    private final VBox   dashboardPane = new VBox(14);
+    private final VBox   dashboardPane = new VBox(16);
 
     private Event event;
 
@@ -69,32 +63,22 @@ public class MainView {
 
         HBox root = new HBox(buildForm(), dashStack);
         HBox.setHgrow(dashStack, Priority.ALWAYS);
-        return new Scene(root, 960, 580);
+        return new Scene(root, 860, 500);
     }
 
     // ── left: create form ─────────────────────────────────────────────────────
 
     private VBox buildForm() {
-        Label orgNote = new Label("Organizer: Felix");
-        orgNote.setStyle("-fx-text-fill: #666;");
-
         GridPane grid = new GridPane();
         grid.setHgap(8);
-        grid.setVgap(8);
-        addRow(grid, 0, "Title",    titleField);
-        addRow(grid, 1, "Date",     datePicker);
-        addRow(grid, 2, "Time",     timeField);
-        addRow(grid, 3, "Location", locationField);
-        locationField.setPromptText("optional");
+        grid.setVgap(10);
+        addRow(grid, 0, "Title", titleField);
+        addRow(grid, 1, "Date",  datePicker);
+        addRow(grid, 2, "Time",  timeField);
 
-        boardGamesBox.setOnAction(e -> {
-            omarBox.setSelected(boardGamesBox.isSelected());
-            linaBox.setSelected(boardGamesBox.isSelected());
-        });
-        uniFriendsBox.setOnAction(e -> {
-            annaBox.setSelected(uniFriendsBox.isSelected());
-            omarBox.setSelected(uniFriendsBox.isSelected());
-            linaBox.setSelected(uniFriendsBox.isSelected());
+        groupBox.setOnAction(e -> {
+            omarBox.setSelected(groupBox.isSelected());
+            saraBox.setSelected(groupBox.isSelected());
         });
 
         Button createBtn = new Button("Create Event");
@@ -105,20 +89,22 @@ public class MainView {
         errorLabel.setStyle("-fx-text-fill: #c62828; -fx-wrap-text: true;");
         errorLabel.setMaxWidth(240);
 
-        VBox form = new VBox(12,
-                bold("New Event", 16), orgNote, grid,
+        VBox form = new VBox(14,
+                bold("New Event", 15),
+                new Label("Organizer: Felix"),
+                grid,
                 bold("Invite", 13),
-                annaBox, omarBox, linaBox, saraBox, boardGamesBox, uniFriendsBox,
+                annaBox, omarBox, saraBox, groupBox,
                 createBtn, errorLabel);
         form.setPadding(new Insets(20));
-        form.setPrefWidth(280);
+        form.setPrefWidth(260);
         form.setStyle("-fx-background-color: #f5f5f5; -fx-border-color: #ddd; -fx-border-width: 0 1 0 0;");
         return form;
     }
 
     private void addRow(GridPane g, int row, String text, Control field) {
         Label lbl = new Label(text);
-        lbl.setMinWidth(60);
+        lbl.setMinWidth(40);
         g.add(lbl, 0, row);
         g.add(field, 1, row);
         GridPane.setHgrow(field, Priority.ALWAYS);
@@ -137,17 +123,20 @@ public class MainView {
         styleOutline(completeBtn, "#6a1b9a");
         styleOutline(cancelBtn,   "#c62828");
 
-        HBox titleRow = new HBox(10, dashTitle, stateBadge);
-        titleRow.setAlignment(Pos.CENTER_LEFT);
         dashTitle.setFont(Font.font(null, FontWeight.BOLD, 20));
-
-        infoLabel.setStyle("-fx-text-fill: #555;");
+        dateLabel.setStyle("-fx-text-fill: #555;");
         summaryLabel.setStyle("-fx-text-fill: #555;");
 
+        HBox titleRow = new HBox(10, dashTitle, stateBadge);
+        titleRow.setAlignment(Pos.CENTER_LEFT);
+
         dashboardPane.getChildren().addAll(
-                titleRow, infoLabel,
+                titleRow,
+                dateLabel,
                 new HBox(8, openBtn, confirmBtn, completeBtn, cancelBtn),
-                new Separator(), rsvpBox, summaryLabel);
+                new Separator(),
+                rsvpBox,
+                summaryLabel);
         dashboardPane.setPadding(new Insets(24));
     }
 
@@ -166,13 +155,10 @@ public class MainView {
         }
 
         Event.Builder b = Event.builder(titleField.getText(), dt, FELIX);
-        if (!locationField.getText().isBlank()) b.location(locationField.getText());
-        if (annaBox.isSelected())       b.invite(new Friend(ANNA));
-        if (omarBox.isSelected())       b.invite(new Friend(OMAR));
-        if (linaBox.isSelected())       b.invite(new Friend(LINA));
-        if (saraBox.isSelected())       b.invite(new Friend(SARA));
-        if (boardGamesBox.isSelected()) b.invite(BOARD_GAMES);
-        if (uniFriendsBox.isSelected()) b.invite(UNI_FRIENDS);
+        if (annaBox.isSelected())  b.invite(new Friend(ANNA));
+        if (omarBox.isSelected())  b.invite(new Friend(OMAR));
+        if (saraBox.isSelected())  b.invite(new Friend(SARA));
+        if (groupBox.isSelected()) b.invite(BOARD_GAMES);
 
         try {
             event = b.build();
@@ -202,9 +188,8 @@ public class MainView {
         stateBadge.setStyle("-fx-background-color: " + color
                 + "; -fx-text-fill: white; -fx-background-radius: 12; -fx-padding: 2 10;");
 
-        String loc = event.getLocation().map(l -> "  ·  " + l).orElse("");
-        infoLabel.setText(event.getDateTime()
-                .format(DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm")) + loc);
+        dateLabel.setText(event.getDateTime()
+                .format(DateTimeFormatter.ofPattern("EEE d MMM yyyy, HH:mm")));
 
         openBtn.setDisable(    !state.equals("Draft"));
         confirmBtn.setDisable( !state.equals("Open"));
@@ -230,13 +215,13 @@ public class MainView {
     }
 
     private HBox buildRsvpRow(User user, boolean enabled) {
-        Label name = new Label(user.displayName());
-        name.setMinWidth(80);
+        Label name = new Label(user.name());
+        name.setMinWidth(70);
         RsvpStatus current = event.getResponse(user).orElse(null);
         HBox row = new HBox(8, name,
-                rsvpBtn("Going",    RsvpStatus.GOING,    current, "#388e3c", user, enabled),
-                rsvpBtn("Maybe",    RsvpStatus.MAYBE,    current, "#f57c00", user, enabled),
-                rsvpBtn("Can't go", RsvpStatus.CANT_GO,  current, "#c62828", user, enabled));
+                rsvpBtn("Going",    RsvpStatus.GOING,   current, "#388e3c", user, enabled),
+                rsvpBtn("Maybe",    RsvpStatus.MAYBE,   current, "#f57c00", user, enabled),
+                rsvpBtn("Can't go", RsvpStatus.CANT_GO, current, "#c62828", user, enabled));
         row.setAlignment(Pos.CENTER_LEFT);
         return row;
     }

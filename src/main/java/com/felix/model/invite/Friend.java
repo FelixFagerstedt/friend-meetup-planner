@@ -19,7 +19,7 @@ public record Friend(User user) implements Invitee {
 
     @Override
     public String getName() {
-        return user.displayName();
+        return user.name();
     }
 
     /** A leaf has no children, so its only member is itself. */
@@ -28,8 +28,4 @@ public record Friend(User user) implements Invitee {
         return Set.of(user);
     }
 
-    @Override
-    public String describe(String indent) {
-        return indent + "- " + getName();
-    }
 }

@@ -12,9 +12,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @DisplayName("Composite pattern: Invitee, Friend, FriendGroup")
 class FriendGroupTest {
 
-    private final User anna = new User("anna", "Anna");
-    private final User omar = new User("omar", "Omar");
-    private final User lina = new User("lina", "Lina");
+    private final User anna = new User("Anna");
+    private final User omar = new User("Omar");
+    private final User lina = new User("Lina");
 
     @Test
     @DisplayName("a friend (leaf) has only themselves as member")
