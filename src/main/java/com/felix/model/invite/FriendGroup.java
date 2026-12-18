@@ -10,17 +10,8 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Composite pattern: the <b>Composite</b>. A named group of invitees, for example
+ * Composite pattern: A named group of invitees, for example
  * "Uni friends". A group can hold single friends <em>and</em> other groups:
- *
- * <pre>
- * Uni friends
- *   - Anna
- *   Board game club
- *     - Omar
- *     - Lina
- * </pre>
- *
  */
 public final class FriendGroup implements Invitee {
 
@@ -79,9 +70,7 @@ public final class FriendGroup implements Invitee {
     }
 
     /**
-     * The key Composite operation: ask every child for its members and combine
-     * the answers. A friend in two subgroups is still listed only once, because
-     * the result is a set.
+     * The key Composite operation:
      */
     @Override
     public Set<User> getMembers() {

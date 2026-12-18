@@ -6,7 +6,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Composite pattern: the <b>Leaf</b>. One friend, who can be invited on their own
+ * Composite pattern: One friend, who can be invited on their own
  * or be part of a {@link FriendGroup}.
  *
  * @param user the person this friend is
